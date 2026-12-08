@@ -27,6 +27,7 @@
 #include <rex/string.h>
 
 #if REX_PLATFORM_ANDROID
+#include <rex/main_android.h>
 #include <string.h>
 
 #include <dlfcn.h>
