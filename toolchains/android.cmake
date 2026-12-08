@@ -42,13 +42,15 @@ endif()
 
 message(STATUS "Using Android NDK: ${ANDROID_NDK}")
 
+# This Android build targets Snapdragon 680-class ARMv8.0-A devices only.
+if(DEFINED ANDROID_ABI AND NOT ANDROID_ABI STREQUAL "arm64-v8a")
+    message(FATAL_ERROR "LibertyRecomp Android supports only ANDROID_ABI=arm64-v8a")
+endif()
+set(ANDROID_ABI "arm64-v8a" CACHE STRING "Android ABI" FORCE)
+
 # Chain-load the real NDK toolchain
 include("${ANDROID_NDK}/build/cmake/android.toolchain.cmake")
 
-# Defaults
-if(NOT DEFINED ANDROID_ABI)
-    set(ANDROID_ABI "arm64-v8a")
-endif()
 if(NOT DEFINED ANDROID_PLATFORM)
     set(ANDROID_PLATFORM "android-26")
 endif()
@@ -66,3 +68,4 @@ set(LIBERTY_RECOMP_METAL OFF CACHE BOOL "" FORCE)
 
 # No installer wizard on Android
 set(LIBERTY_RECOMP_EMBEDDED_ASSETS ON CACHE BOOL "Package assets at build time (no installer UI)" FORCE)
+set(LIBERTY_RECOMP_ANDROID_RUNTIME_ASSETS ON CACHE BOOL "Load game assets at runtime" FORCE)

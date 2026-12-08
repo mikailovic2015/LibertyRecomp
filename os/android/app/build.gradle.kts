@@ -29,12 +29,7 @@ android {
         versionName   = "0.1.0-dev"
 
         ndk {
-            // 64-bit ARM is the default shipping ABI. x86_64 is opt-in via
-            // `-PlibertyRecompEmulator=true` for Android emulator development.
             abiFilters += listOf("arm64-v8a")
-            if (project.findProperty("libertyRecompEmulator") == "true") {
-                abiFilters += "x86_64"
-            }
         }
 
         externalNativeBuild {
@@ -46,7 +41,10 @@ android {
                     "-DLIBERTY_RECOMP_ANDROID_RUNTIME_ASSETS=ON",
                     "-DANDROID_STL=c++_static",
                     "-DANDROID_PLATFORM=android-26",
-                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                    "-DANDROID_ABI=arm64-v8a",
+                    "-DCMAKE_C_FLAGS=-march=armv8-a",
+                    "-DCMAKE_CXX_FLAGS=-march=armv8-a",
+                    "-DCMAKE_BUILD_TYPE=Release",
                 )
                 targets += "LibertyRecomp"
                 cppFlags += "-std=c++23"

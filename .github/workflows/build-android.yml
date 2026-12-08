@@ -1,0 +1,50 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CMakeLists.txt'
+      - 'LibertyRecomp/**'
+      - 'LibertyRecompLib/**'
+      - 'glue/**'
+      - 'os/android/**'
+      - 'toolchains/android.cmake'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android/sdk/ndk-bundle \
+            /usr/local/share/boost /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /usr/share/swift
+          sudo docker image prune --all --force
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager 'ndk;27.2.12479018' 'cmake;3.31.4' 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Build release APK (arm64-v8a)
+        working-directory: os/android
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          ./gradlew --no-daemon assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibertyRecomp-android-arm64
+          path: os/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

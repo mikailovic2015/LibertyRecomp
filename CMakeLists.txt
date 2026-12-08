@@ -164,7 +164,10 @@ endif()
 string(TOLOWER "${LIBERTY_RECOMP_ARCHITECTURE}" LIBERTY_RECOMP_ARCHITECTURE)
 message(STATUS "Detected architecture: ${LIBERTY_RECOMP_ARCHITECTURE}")
 
-if (LIBERTY_RECOMP_ARCHITECTURE STREQUAL "x86_64" OR LIBERTY_RECOMP_ARCHITECTURE STREQUAL "amd64")
+if(LIBERTY_RECOMP_TARGET_PLATFORM STREQUAL "android" AND ANDROID_ABI STREQUAL "arm64-v8a")
+    # Keep every in-tree Android target on the ARMv8.0-A baseline.
+    add_compile_options(-march=armv8-a)
+elseif (LIBERTY_RECOMP_ARCHITECTURE STREQUAL "x86_64" OR LIBERTY_RECOMP_ARCHITECTURE STREQUAL "amd64")
     # Target Sandy Bridge for all projects
     add_compile_options(
         -march=sandybridge
