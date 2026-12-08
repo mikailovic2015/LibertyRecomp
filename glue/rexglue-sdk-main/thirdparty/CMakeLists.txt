@@ -137,17 +137,15 @@ target_compile_options(mspack PRIVATE -w)
 # NOTE: o1heap.c auto-detects CLZ via __builtin_clzl when __clang__/__GNUC__
 # are defined, but on Windows unsigned long is 32-bit even on x64.  We inject
 # a config header that provides a correct 64-bit CLZ
-if(NOT TARGET o1heap)
-    add_library(o1heap STATIC
-        o1heap/o1heap/o1heap.c
-    )
-    target_include_directories(o1heap PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/o1heap/o1heap>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
-    target_compile_definitions(o1heap PRIVATE
-        "O1HEAP_CONFIG_HEADER=\"${CMAKE_CURRENT_SOURCE_DIR}/../include/rex/o1heap_config.h\"")
-endif()
-target_compile_options(o1heap PRIVATE -w)
+add_library(rex_o1heap STATIC
+    o1heap/o1heap/o1heap.c
+)
+target_include_directories(rex_o1heap PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/o1heap/o1heap>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_compile_definitions(rex_o1heap PRIVATE
+    "O1HEAP_CONFIG_HEADER=\"${CMAKE_CURRENT_SOURCE_DIR}/../include/rex/o1heap_config.h\"")
+target_compile_options(rex_o1heap PRIVATE -w)
 
 # xxHash - extremely fast non-cryptographic hash (git submodule)
 if(NOT TARGET xxHash::xxhash)
