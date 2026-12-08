@@ -32,6 +32,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -43,7 +47,7 @@ jobs:
         working-directory: os/android
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
-          ./gradlew --no-daemon assembleRelease
+          gradle --no-daemon assembleRelease
 
       - uses: actions/upload-artifact@v4
         with:
