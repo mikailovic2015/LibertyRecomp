@@ -33,6 +33,8 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android NDK
         run: sdkmanager 'ndk;27.2.12479018' 'cmake;3.31.4' 'platforms;android-35' 'build-tools;35.0.0'
