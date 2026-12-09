@@ -341,6 +341,7 @@ public:
   std::vector<SessionRecord> Search(uint32_t title_id, uint32_t media_id,
                                     uint32_t title_version,
                                     uint32_t protocol_version,
+                                    uint32_t procedure_index,
                                     std::span<const SessionContext> contexts,
                                     std::span<const SessionProperty> properties,
                                     uint32_t maximum_results) override;
@@ -969,7 +970,8 @@ bool CommunityMultiplayerBackend::Heartbeat(const SessionRecord &session) {
 
 std::vector<SessionRecord> CommunityMultiplayerBackend::Search(
     uint32_t title_id, uint32_t media_id, uint32_t title_version,
-    uint32_t protocol_version, std::span<const SessionContext> contexts,
+    uint32_t protocol_version, uint32_t /*procedure_index*/,
+    std::span<const SessionContext> contexts,
     std::span<const SessionProperty> properties, uint32_t maximum_results) {
   json encoded_contexts = json::array();
   for (const auto &context : contexts) {
