@@ -104,5 +104,15 @@ target_include_directories(LibertyRecompLib PRIVATE
 
 # RexGlue generated code needs access to RexGlue SDK headers
 if(TARGET rexcore)
-    target_link_libraries(LibertyRecompLib PRIVATE rexcore rexruntime rexkernel)
+    if(ANDROID)
+        # rexcore is an OBJECT library and LibertyRecomp links it directly.
+        # Linking it here also copies its objects into this archive, where the
+        # Android whole-archive link loads them a second time.
+        target_include_directories(LibertyRecompLib PRIVATE
+            $<TARGET_PROPERTY:rexcore,INTERFACE_INCLUDE_DIRECTORIES>
+        )
+        target_link_libraries(LibertyRecompLib PRIVATE rexruntime rexkernel)
+    else()
+        target_link_libraries(LibertyRecompLib PRIVATE rexcore rexruntime rexkernel)
+    endif()
 endif()
