@@ -37,10 +37,6 @@
 #define REX_ANDROID_LOGI(...) \
   __android_log_print(ANDROID_LOG_INFO, REX_ANDROID_LOG_TAG, __VA_ARGS__)
 
-// Provided by the host Android app (LibertyRecomp jni_glue.cpp). Returns
-// the JavaVM captured in JNI_OnLoad, or null in non-JVM builds.
-extern "C" JavaVM* rex_android_get_jvm();
-
 namespace rex {
 
 std::string path_to_utf8(const std::filesystem::path& path) {
@@ -72,6 +68,7 @@ std::filesystem::path g_externalFilesDir;
 // an arbitrary thread (so the local ref from nativeSetActivity cannot be
 // reused).
 jobject g_android_context = nullptr;
+JavaVM* g_android_vm = nullptr;
 
 // Scoped thread attach helper. Uses GetEnv first so already-attached
 // threads (the JNI caller itself) don't detach on destruction.
@@ -252,6 +249,7 @@ namespace android {
 
 void SetAndroidJavaContext(JNIEnv* env, jobject context) {
   std::lock_guard<std::mutex> lock(g_android_paths_mutex);
+  if (env) env->GetJavaVM(&g_android_vm);
 
   // Drop any previous global ref before replacing. Safe even with a null
   // env because DeleteGlobalRef doesn't strictly require the same env
@@ -290,6 +288,8 @@ void SetAndroidJavaContext(JNIEnv* env, jobject context) {
     REX_ANDROID_LOGI("externalFilesDir=%s", g_externalFilesDir.c_str());
   }
 }
+
+JavaVM* GetJavaVM() { return g_android_vm; }
 
 }  // namespace android
 }  // namespace platform
@@ -502,7 +502,7 @@ void AndroidInitialize() {
   std::lock_guard<std::mutex> lock(g_android_content_mutex);
   if (g_content_resolver_initialized) return;
 
-  JavaVM* vm = rex_android_get_jvm();
+  JavaVM* vm = rex::platform::android::GetJavaVM();
   JniAttach att(vm);
   JNIEnv* env = att.env;
   if (!env) {
@@ -628,7 +628,7 @@ void AndroidInitialize() {
 
 void AndroidShutdown() {
   std::lock_guard<std::mutex> lock(g_android_content_mutex);
-  JavaVM* vm = rex_android_get_jvm();
+  JavaVM* vm = rex::platform::android::GetJavaVM();
   JniAttach att(vm);
   ShutdownContentResolverLocked(att.env);
 }
@@ -651,7 +651,7 @@ int OpenAndroidContentFileDescriptor(const std::string_view uri,
     return -1;
   }
 
-  JavaVM* vm = rex_android_get_jvm();
+  JavaVM* vm = rex::platform::android::GetJavaVM();
   JniAttach att(vm);
   JNIEnv* env = att.env;
   if (!env) return -1;

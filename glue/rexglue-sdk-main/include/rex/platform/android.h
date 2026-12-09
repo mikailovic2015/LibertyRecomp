@@ -30,6 +30,9 @@ namespace android {
 // fallback.
 void SetAndroidJavaContext(JNIEnv* env, jobject context);
 
+// Returns the JavaVM captured from the most recent non-null JNIEnv.
+JavaVM* GetJavaVM();
+
 }  // namespace android
 }  // namespace platform
 }  // namespace rex

@@ -25,15 +25,12 @@
 
 #include <rex/kernel/xam/keyboard_dialog.h>
 #include <rex/logging.h>
+#include <rex/platform/android.h>
 
 #include <jni.h>
 
 #include <cstring>
 #include <string>
-
-// Provided by the Android app glue (same mechanism SDL/NativeActivity use).
-// LibertyRecomp's android startup stashes the JavaVM here.
-extern "C" JavaVM* rex_android_get_jvm();
 
 namespace rex {
 namespace kernel {
@@ -69,7 +66,7 @@ static KeyboardDialogResult RunBackend(const KeyboardDialogParams& params) {
   result.accepted = false;
   result.text = params.default_text;
 
-  JavaVM* vm = rex_android_get_jvm();
+  JavaVM* vm = rex::platform::android::GetJavaVM();
   JniAttach att(vm);
   if (!att.env) {
     REXKRNL_WARN("[keyboard_dialog][android] No JNIEnv available");
