@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cpu/ppc_context.h>
+
 #ifndef _WIN32
 #define MEM_COMMIT  0x00001000  
 #define MEM_RESERVE 0x00002000  

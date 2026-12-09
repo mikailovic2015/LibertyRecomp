@@ -348,7 +348,8 @@ public:
   bool Modify(const SessionRecord &session) override;
   bool Join(uint64_t session_id, const SessionMember &member) override;
   bool Leave(uint64_t session_id, uint64_t xuid) override;
-  bool Migrate(uint64_t session_id, const SessionRecord &replacement) override;
+  std::optional<SessionRecord> Migrate(
+      uint64_t session_id, const SessionRecord &replacement) override;
   bool Delete(uint64_t session_id) override;
 
   void RegisterRoute(uint32_t virtual_ipv4,
@@ -1064,8 +1065,8 @@ bool CommunityMultiplayerBackend::Leave(uint64_t session_id, uint64_t xuid) {
                         &request, &updated);
 }
 
-bool CommunityMultiplayerBackend::Migrate(uint64_t session_id,
-                                          const SessionRecord &replacement) {
+std::optional<SessionRecord> CommunityMultiplayerBackend::Migrate(
+    uint64_t session_id, const SessionRecord &replacement) {
   SessionRecord published = replacement;
   if (replacement.host_xuid == identity_.xuid) {
     published.host_ipv4 = local_virtual_ipv4_;
@@ -1076,14 +1077,14 @@ bool CommunityMultiplayerBackend::Migrate(uint64_t session_id,
   if (!RequestSession("POST",
                       fmt::format("/v1/sessions/{:016x}/migrate", session_id),
                       &request, &updated)) {
-    return false;
+    return std::nullopt;
   }
   std::lock_guard lock(session_mutex_);
   hosted_sessions_.erase(session_id);
   if (updated.host_xuid == identity_.xuid) {
-    hosted_sessions_[updated.session_id] = std::move(updated);
+    hosted_sessions_[updated.session_id] = updated;
   }
-  return true;
+  return updated;
 }
 
 bool CommunityMultiplayerBackend::Delete(uint64_t session_id) {
