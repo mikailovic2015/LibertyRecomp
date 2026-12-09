@@ -53,7 +53,7 @@
 
         <activity
             android:name="com.libertyrecomp.LibertySDLActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:alwaysRetainTaskState="true"
             android:screenOrientation="sensorLandscape"
@@ -68,6 +68,12 @@
                 android:name="android.app.lib_name"
                 android:value="LibertyRecomp" />
 
+        </activity>
+
+        <activity
+            android:name="com.libertyrecomp.LibertyPickerActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
