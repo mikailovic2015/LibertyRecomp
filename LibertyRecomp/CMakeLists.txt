@@ -76,7 +76,7 @@ function(BIN2C)
                 BYPRODUCTS "${BIN2C_ARGS_DEST_FILE}.h"
                 COMMENT "Generating binary header for ${BIN2C_ARGS_SOURCE_FILE}..."
             )
-        else()
+        elseif(NOT ANDROID)
             # Cross-compile: use Python fallback
             add_custom_command(OUTPUT "${BIN2C_ARGS_DEST_FILE}.c"
                 COMMAND ${CMAKE_COMMAND} -E env python3 "${CMAKE_SOURCE_DIR}/scripts/file_to_c.py"
