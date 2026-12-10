@@ -14,6 +14,7 @@
 #endif
 #ifdef __ANDROID__
 #include <dlfcn.h>
+#include <os/android/jni_glue.h>
 #endif
 #if REX_PLATFORM_CONSOLE
 #include <unistd.h>
@@ -566,6 +567,39 @@ int main(int argc, char *argv[])
     }
 
     Config::Load();
+#ifdef __ANDROID__
+    // Apply the selected launcher profile after loading the user's config.
+    switch (g_androidPerformancePreset)
+    {
+        case 0: // Snapdragon 680 class performance profile
+            Config::ResolutionScale = 0.60f;
+            Config::FPS = 30;
+            Config::AntiAliasing = EAntiAliasing::Off;
+            Config::ShadowResolution = EShadowResolution::x512;
+            Config::ReflectionResolution = EReflectionResolution::Eighth;
+            Config::RenderDistanceMultiplier = 0.75f;
+            Config::StreamingDistanceMultiplier = 0.75f;
+            break;
+        case 1: // Balanced
+            Config::ResolutionScale = 0.75f;
+            Config::FPS = 30;
+            Config::AntiAliasing = EAntiAliasing::Off;
+            Config::ShadowResolution = EShadowResolution::x1024;
+            Config::ReflectionResolution = EReflectionResolution::Quarter;
+            Config::RenderDistanceMultiplier = 0.85f;
+            Config::StreamingDistanceMultiplier = 0.85f;
+            break;
+        case 2: // Quality
+            Config::ResolutionScale = 1.0f;
+            Config::FPS = 30;
+            Config::AntiAliasing = EAntiAliasing::MSAA2x;
+            Config::ShadowResolution = EShadowResolution::x1024;
+            Config::ReflectionResolution = EReflectionResolution::Quarter;
+            Config::RenderDistanceMultiplier = 1.0f;
+            Config::StreamingDistanceMultiplier = 1.0f;
+            break;
+    }
+#endif
 #if defined(GTA4_TOUCH_LEGACY_HOST)
     if (!touchControlsOverride.empty()) Config::TouchControls = touchControlsOverride;
     if (Config::TouchControls.Value != "auto" && Config::TouchControls.Value != "on" &&

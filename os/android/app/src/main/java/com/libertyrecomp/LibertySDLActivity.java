@@ -13,11 +13,13 @@ public class LibertySDLActivity extends SDLActivity {
     private static final String TAG = "LibertyRecomp";
 
     private String gameDir;
+    private int performancePreset;
 
     private static native void nativeSetActivity(Activity activity, int apiLevel);
     private static native void nativeSetPaths(String internalPath, String obbPath);
     private static native void nativeSetGameRoot(String gameRoot);
     private static native void nativeSetContext(Context context);
+    private static native void nativeSetPerformancePreset(int preset);
 
     @Override
     protected String[] getLibraries() {
@@ -32,6 +34,7 @@ public class LibertySDLActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         gameDir = getIntent().getStringExtra(EXTRA_GAME_DIR);
+        performancePreset = getIntent().getIntExtra("performance_preset", 0);
         super.onCreate(savedInstanceState);
     }
 
@@ -39,6 +42,7 @@ public class LibertySDLActivity extends SDLActivity {
     public void loadLibraries() {
         super.loadLibraries();
         try {
+            nativeSetPerformancePreset(performancePreset);
             nativeSetActivity(this, Build.VERSION.SDK_INT);
             String internal = getFilesDir() != null ? getFilesDir().getAbsolutePath() : "";
             String obb = getObbDir() != null ? getObbDir().getAbsolutePath() : "";

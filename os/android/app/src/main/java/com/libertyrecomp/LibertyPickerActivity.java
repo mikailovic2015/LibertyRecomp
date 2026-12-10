@@ -21,6 +21,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -36,6 +38,7 @@ public class LibertyPickerActivity extends Activity {
 
     private static final String PREFS_NAME   = "liberty_recomp_prefs";
     private static final String PREF_GAME_DIR = "game_dir";
+    private static final String PREF_PERFORMANCE_PRESET = "performance_preset";
 
     private static final int REQ_PICK_FOLDER      = 1001;
     private static final int REQ_MANAGE_STORAGE   = 1002;
@@ -62,18 +65,15 @@ public class LibertyPickerActivity extends Activity {
     private TextView mPathLabel;
     private TextView mStatusLabel;
     private Button   mPlayBtn;
+    private int      mPerformancePreset;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mGameDir = prefs().getString(PREF_GAME_DIR, null);
+        mPerformancePreset = prefs().getInt(PREF_PERFORMANCE_PRESET, 0);
 
-        // Skip the picker when the saved game directory is still usable.
-        if (haveStorageAccess() && mGameDir != null && validateGameDir(mGameDir) == null) {
-            startSdl();
-            return;
-        }
-
+        // Keep the launcher visible so game settings remain available on every launch.
         buildPickerUI();
     }
 
@@ -152,6 +152,7 @@ public class LibertyPickerActivity extends Activity {
         root.addView(sub);
 
         root.addView(buildPermissionCard());
+        root.addView(buildPerformanceCard());
         root.addView(buildFolderCard());
 
         mPlayBtn = new Button(this);
@@ -246,6 +247,44 @@ public class LibertyPickerActivity extends Activity {
         card.addView(pick);
 
         card.setTag("folder-card");
+        return card;
+    }
+
+    private View buildPerformanceCard() {
+        LinearLayout card = newCard();
+
+        TextView label = new TextView(this);
+        label.setText("Game settings");
+        label.setTextSize(14f);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setTextColor(C_TEXT);
+        card.addView(label);
+
+        TextView description = new TextView(this);
+        description.setText("Graphics profile (can be changed before choosing the game folder)");
+        description.setTextSize(12f);
+        description.setTextColor(C_MUTED);
+        card.addView(description);
+
+        RadioGroup profiles = new RadioGroup(this);
+        profiles.setOrientation(RadioGroup.VERTICAL);
+        String[] names = {"Performance (recommended)", "Balanced", "Quality"};
+        for (int i = 0; i < names.length; i++) {
+            RadioButton option = new RadioButton(this);
+            option.setId(View.generateViewId());
+            option.setText(names[i]);
+            option.setTextColor(C_TEXT);
+            option.setTag(i);
+            profiles.addView(option);
+            if (i == mPerformancePreset) profiles.check(option.getId());
+        }
+        profiles.setOnCheckedChangeListener((group, checkedId) -> {
+            RadioButton selected = group.findViewById(checkedId);
+            if (selected == null) return;
+            mPerformancePreset = (Integer) selected.getTag();
+            prefs().edit().putInt(PREF_PERFORMANCE_PRESET, mPerformancePreset).apply();
+        });
+        card.addView(profiles);
         return card;
     }
 
@@ -430,7 +469,8 @@ public class LibertyPickerActivity extends Activity {
 
     private void startSdl() {
         startActivity(new Intent(this, LibertySDLActivity.class)
-            .putExtra(LibertySDLActivity.EXTRA_GAME_DIR, mGameDir));
+            .putExtra(LibertySDLActivity.EXTRA_GAME_DIR, mGameDir)
+            .putExtra("performance_preset", mPerformancePreset));
         finish();
     }
 
